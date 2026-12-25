@@ -178,3 +178,7 @@ docker compose build
 ```
 
 后端仅使用 Python 标准库，前端为原生 HTML/CSS/JS，无第三方运行时依赖。
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。
