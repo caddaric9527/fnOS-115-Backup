@@ -201,7 +201,8 @@ def validate_config(cfg):
 
 
 def check_mount(dst_root):
-    info = {"ok": False, "reason": "", "fs": "", "probe": False}
+    """纯只读挂载校验：不写入任何探针文件，避免在 115 根目录留下残留。"""
+    info = {"ok": False, "reason": "", "fs": "", "device": False}
     if not os.path.isdir(dst_root):
         info["reason"] = "挂载目录不存在: %s" % dst_root
         return info
@@ -238,30 +239,18 @@ def check_mount(dst_root):
         info["reason"] = "测试模式：已跳过挂载表校验"
         return info
 
-    probe = os.path.join(dst_root, ".fn115_probe_%d_%s" % (os.getpid(), uuid.uuid4().hex[:10]))
+    # 挂载点与其父目录必然处于不同设备；若挂载断开退化为普通目录，st_dev 会与父目录相同
     try:
-        with open(probe, "w", encoding="utf-8") as f:
-            f.write("ok")
-        for attempt in range(2):
-            try:
-                with open(probe, "r", encoding="utf-8") as f:
-                    info["probe"] = f.read().strip() == "ok"
-            except OSError:
-                info["probe"] = False
-            if info["probe"]:
-                break
-            time.sleep(0.5)
-        if not info["probe"]:
-            info["reason"] = "挂载读回校验失败"
-            return info
-    except Exception as exc:
-        info["reason"] = "115 挂载不可写或超时: %s" % exc
+        parent = os.path.dirname(dst_root.rstrip("/")) or "/"
+        dev_dst = os.stat(dst_root).st_dev
+        dev_parent = os.stat(parent).st_dev
+        info["device"] = dev_dst != dev_parent
+    except OSError as exc:
+        info["reason"] = "挂载状态检查失败: %s" % exc
         return info
-    finally:
-        try:
-            os.remove(probe)
-        except OSError:
-            pass
+    if not info["device"]:
+        info["reason"] = "目标已退化为本地目录，已阻止以防写入 NAS 本地磁盘"
+        return info
 
     info["ok"] = True
     return info
