@@ -39,8 +39,9 @@ import json,sys
 s=json.load(sys.stdin)
 m=s["mount"]
 print("挂载检测:", "OK" if m["ok"] else "FAIL", m.get("fs") or "-", m.get("reason") or "")
-print("rsync:", s["rsync"])
+print("同步内核: 内容寻址增量（115 WebDAV 适配）")
 print("允许源目录:", ", ".join(s["allowed_roots"]))
 print("默认目标:", s["config"]["dst_root"])
+print("当前清单:", s["manifest"]["files"], "个文件")
 '
 echo "部署完成：http://$(hostname -I | awk '{print $1}'):8379"
