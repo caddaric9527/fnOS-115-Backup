@@ -1,0 +1,24 @@
+services:
+  fn115backup:
+    build: .
+    image: fn115backup:1.0.0
+    container_name: fn115backup
+    restart: unless-stopped
+    ports:
+      - "8379:8379"
+    environment:
+      - TZ=Asia/Shanghai
+      - FN115_DATA_DIR=/data
+      - FN115_PORT=8379
+      - FN115_BIND_HOST=0.0.0.0
+      # 容器内看到的 115 挂载路径（对应下方 /mnt/115）
+      - FN115_DEFAULT_DST=/mnt/115
+      # 允许在界面中浏览的本地源目录根，多个用逗号分隔
+      - FN115_ALLOWED_ROOTS=/vol1/1000
+      - FN115_SKIP_MOUNT_CHECK=0
+    volumes:
+      - ./data:/data
+      # 飞牛本地数据目录（备份源，同时提供「恢复」写入能力）
+      - /vol1/1000:/vol1/1000:rw
+      # 飞牛远程挂载的 115 目录（备份目标）
+      - /vol02/1000-1-e79f45f7:/mnt/115

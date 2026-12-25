@@ -1,0 +1,58 @@
+#!/bin/bash
+DATA="${TRIM_PKGVAR:-/var/apps/fn115backup/var}"
+APPDEST="${TRIM_APPDEST:-/var/apps/fn115backup/target}"
+PORT="${TRIM_SERVICE_PORT:-8379}"
+PIDFILE="$DATA/app.pid"
+LOGFILE="$DATA/app.log"
+
+PY=""
+for c in python3 python; do
+  if command -v "$c" >/dev/null 2>&1; then PY="$c"; break; fi
+done
+if [ -z "$PY" ]; then
+  echo "启动失败：系统缺少 python3，请安装 Python 应用或改用 Docker 方式。" > "$TRIM_TEMP_LOGFILE"
+  exit 1
+fi
+if ! command -v rsync >/dev/null 2>&1; then
+  echo "启动失败：系统缺少 rsync。" > "$TRIM_TEMP_LOGFILE"
+  exit 1
+fi
+
+case "$1" in
+  start)
+    mkdir -p "$DATA/logs"
+    export FN115_DATA_DIR="$DATA"
+    export FN115_PORT="$PORT"
+    export FN115_BIND_HOST="127.0.0.1"
+    export FN115_DEFAULT_DST="${wizard_dst_root:-/vol02/1000-1-e79f45f7}"
+    if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null; then
+      exit 0
+    fi
+    nohup "$PY" -u "$APPDEST/server/app.py" >> "$LOGFILE" 2>&1 &
+    echo $! > "$PIDFILE"
+    for i in $(seq 1 40); do
+      if "$PY" -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:${PORT}/api/state',timeout=1)" >/dev/null 2>&1; then
+        exit 0
+      fi
+      sleep 0.5
+    done
+    echo "启动失败：服务 20 秒内未就绪，请查看 $LOGFILE" > "$TRIM_TEMP_LOGFILE"
+    exit 1
+    ;;
+  stop)
+    if [ -f "$PIDFILE" ]; then
+      kill "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null || true
+      rm -f "$PIDFILE"
+    fi
+    exit 0
+    ;;
+  status)
+    if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null; then
+      exit 0
+    fi
+    exit 3
+    ;;
+  *)
+    exit 1
+    ;;
+esac

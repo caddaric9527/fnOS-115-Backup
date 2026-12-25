@@ -1,0 +1,17 @@
+[
+  {
+    "stepTitle": "115 备份助手",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "安装后请在「应用设置 → 授权文件夹」中勾选要备份的本地目录与 115 远程挂载目录（读写），再打开应用选择目录并保存配置。"
+      },
+      {
+        "type": "text",
+        "field": "wizard_dst_root",
+        "label": "115 挂载路径",
+        "initValue": "/vol02/1000-1-e79f45f7"
+      }
+    ]
+  }
+]

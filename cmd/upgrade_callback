@@ -1,0 +1,3 @@
+#!/bin/bash
+mkdir -p "${TRIM_PKGVAR:-/var/apps/fn115backup/var}/logs"
+exit 0

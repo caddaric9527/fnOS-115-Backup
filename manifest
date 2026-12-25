@@ -1,0 +1,12 @@
+appname               = fn115backup
+version               = 1.0.0
+display_name          = 115备份助手
+desc                  = `将飞牛 NAS 的个人数据定期增量备份到已挂载的 115 网盘。支持图形化选择目录、定时计划、误删存档、实时日志与一键恢复；115 挂载失效时自动中止，防止误写入本地磁盘。`
+platform              = x86
+source                = thirdparty
+maintainer            = caddaric
+maintainer_url        = https://github.com/
+service_port          = 8379
+checkport             = true
+desktop_uidir         = ui
+desktop_applaunchname = fn115backup.Application

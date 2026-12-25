@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>115 备份助手</title>
+<style>
+:root{--bg:#0f1419;--card:#171e26;--card2:#1d2630;--border:#2a3542;--fg:#e6edf3;--muted:#8b9bb0;--accent:#3b82f6;--accent2:#2563eb;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--radius:12px}
+@media (prefers-color-scheme:light){:root{--bg:#f4f6f8;--card:#fff;--card2:#f8fafc;--border:#e2e8f0;--fg:#0f172a;--muted:#64748b;--accent:#2563eb;--accent2:#1d4ed8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:20px;font-weight:600;margin:0;display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:18px}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:12px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}.dot.warn{background:var(--warn)}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;justify-content:space-between}
+.sub{color:var(--muted);font-size:12px;font-weight:400}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--border);background:var(--card2);color:var(--fg);padding:8px 14px;transition:.15s}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+button.primary:hover{background:var(--accent2)}
+button.danger{color:var(--err);border-color:var(--err)}
+button.sm{padding:5px 10px;font-size:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+input[type=text],input[type=number],input[type=time],textarea,select{font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;width:100%;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;word-break:break-all}
+.chip button{padding:0 4px;border:0;background:none;color:var(--muted);font-size:15px;line-height:1}
+.chip button:hover{color:var(--err)}
+.term{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;height:230px;overflow:auto;white-space:pre-wrap;word-break:break-all;color:var(--muted)}
+.term .hi{color:var(--ok)}.term .er{color:var(--err)}
+.field{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.field{grid-template-columns:1fr}}
+.wd{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.wd label{margin:0;display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border:1px solid var(--border);border-radius:7px;cursor:pointer;background:var(--bg)}
+.wd input{width:auto;margin:0}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--fg);font-size:13px}
+.toggle input{width:16px;height:16px;accent-color:var(--accent)}
+.msg{padding:10px 12px;border-radius:8px;font-size:13px;margin:10px 0;display:none}
+.msg.show{display:block}
+.msg.err{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err);border:1px solid color-mix(in srgb,var(--err) 35%,transparent)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:500;font-size:12px}
+.tag{padding:2px 8px;border-radius:999px;font-size:11px}
+.tag.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.tag.error{background:color-mix(in srgb,var(--err) 16%,transparent);color:var(--err)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.tag.running{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.show{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;width:min(680px,100%);max-height:85vh;overflow:auto}
+.modal h3{margin:0 0 12px;font-size:15px;font-weight:600}
+.pathbar{display:flex;gap:8px;align-items:center;margin:10px 0}
+.pathbar input{flex:1;font:12px ui-monospace,monospace}
+.dirlist{border:1px solid var(--border);border-radius:8px;max-height:320px;overflow:auto;background:var(--bg)}
+.diritem{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--border)}
+.diritem:hover{background:var(--card2)}
+.diritem:last-child{border-bottom:0}
+.hint{color:var(--muted);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><span class="logo">↥</span>115 备份助手</h1>
+  <div class="badges">
+    <span class="badge"><span class="dot" id="d-mount"></span><span id="s-mount">检测中…</span></span>
+    <span class="badge"><span class="dot" id="d-rsync"></span><span id="s-rsync">同步内核检测中…</span></span>
+    <span class="badge" id="s-now"></span>
+  </div>
+</header>
+
+<div id="msg" class="msg"></div>
+
+<div class="grid">
+<div>
+  <div class="card">
+    <h2>备份操作 <span class="sub" id="s-last"></span></h2>
+    <div class="actions">
+      <button class="primary" id="btn-run">立即备份</button>
+      <button id="btn-dry">演练预览</button>
+      <button class="danger" id="btn-stop" disabled>停止</button>
+      <span class="sub" id="s-job" style="align-self:center"></span>
+    </div>
+    <div class="term" id="term">点击「立即备份」开始，或「演练预览」查看将要传输的文件…</div>
+  </div>
+
+  <div class="card">
+    <h2>备份内容 <span class="sub">选择要备份到 115 的本地目录</span></h2>
+    <div class="chips" id="src-chips"></div>
+    <div class="row">
+      <button id="btn-browse">+ 添加目录</button>
+      <span class="hint">建议先备份个人数据目录，避免包含系统与缓存</span>
+    </div>
+    <label>115 挂载路径（只读显示，修改需重挂）</label>
+    <input type="text" id="dst-root" readonly>
+    <label>115 上的备份目录名</label>
+    <input type="text" id="backup-subdir" placeholder="FnOS-Backup">
+  </div>
+
+  <div class="card">
+    <h2>备份记录 <span class="sub">点击查看日志或恢复数据</span></h2>
+    <table><thead><tr><th>时间</th><th>类型</th><th>状态</th><th></th></tr></thead><tbody id="hist"></tbody></table>
+  </div>
+</div>
+
+<div>
+  <div class="card">
+    <h2>定时计划 <span class="sub">到点自动增量备份</span></h2>
+    <label class="toggle"><input type="checkbox" id="sch-enabled"> 启用定时备份</label>
+    <div class="field">
+      <div><label>每天执行时间</label><input type="time" id="sch-time" value="03:00"></div>
+      <div><label>文件读写超时（秒）</label><input type="number" id="timeout" min="10" max="3600" value="60"></div>
+    </div>
+    <label>重复日期</label>
+    <div class="wd" id="wd"></div>
+    <label>历史清单保留天数（0 = 不自动清理）</label>
+    <input type="number" id="keep-days" min="0" max="3650" value="0">
+    <label>额外排除规则（每行一条，通配符）</label>
+    <textarea id="excludes" rows="3" placeholder="例如：*.iso&#10;缓存目录/"></textarea>
+    <label>失败告警 Webhook（企业微信 / 钉钉机器人，可选）</label>
+    <input type="text" id="webhook" placeholder="留空则关闭告警">
+    <div style="margin-top:16px"><button class="primary" id="btn-save">保存配置</button></div>
+  </div>
+  <div class="card">
+    <h2>115 清单与历史版本 <span class="sub" id="s-manifest"></span></h2>
+    <div id="manifest-box" class="hint">尚无备份清单</div>
+  </div>
+  <div class="card">
+    <h2>工作原理</h2>
+    <p class="hint" style="margin:0">
+      115 WebDAV 适配：不支持同名覆盖与 rename，故采用「内容哈希唯一对象名 + 清单映射」，只上传新增或变更文件。<br>
+      去重与增量：相同内容只存一份，未变文件秒级跳过。<br>
+      误删保护：每次备份前将旧清单存为历史快照，旧对象仍保留在 115 对象库，可随时按版本找回。<br>
+      挂载保护：115 挂载失效时自动中止，不会误写入 NAS 本地磁盘。<br>
+      数据恢复：点击「恢复」先演练预览，再从所选清单还原到本地目录。
+    </p>
+  </div>
+</div>
+</div>
+</div>
+
+<div class="modal" id="modal-browse"><div class="box">
+  <h3>选择要备份的目录</h3>
+  <div class="pathbar"><input type="text" id="b-path" readonly><button id="b-up">上一级</button></div>
+  <div class="dirlist" id="b-list"></div>
+  <div class="row" style="margin-top:14px;justify-content:flex-end">
+    <button id="b-cancel">取消</button>
+    <button class="primary" id="b-pick">选择当前目录</button>
+  </div>
+</div></div>
+
+<div class="modal" id="modal-log"><div class="box">
+  <h3 id="log-title">任务日志</h3>
+  <div class="term" id="log-term" style="height:400px"></div>
+  <div class="row" style="margin-top:14px;justify-content:flex-end">
+    <button id="log-close">关闭</button>
+    <button class="primary" id="log-restore">恢复此目录</button>
+  </div>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const WEEK = ["一","二","三","四","五","六","日"]; // JS getDay: 0=周日
+let cfg = null, browsePath = "", running = false, logJobId = null, logSource = null;
+
+function toast(text, isErr){
+  const el = $("msg"); el.textContent = text;
+  el.className = "msg show " + (isErr ? "err" : "ok");
+  clearTimeout(el._t); el._t = setTimeout(()=>el.className="msg", 5000);
+}
+async function api(path, data){
+  const opt = data ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)} : {};
+  const r = await fetch("api/" + path, opt);
+  return r.json();
+}
+function renderChips(){
+  const box = $("src-chips"); box.textContent = "";
+  if(!cfg.sources.length){ box.textContent = "尚未选择目录，点击「+ 添加目录」开始"; box.style.color="var(--muted)"; return; }
+  box.style.color = "";
+  cfg.sources.forEach(s => {
+    const c = document.createElement("span"); c.className="chip";
+    const t = document.createElement("span"); t.textContent = s; c.appendChild(t);
+    const x = document.createElement("button"); x.textContent = "×"; x.title="移除";
+    x.onclick = () => { cfg.sources = cfg.sources.filter(v=>v!==s); renderChips(); };
+    c.appendChild(x); box.appendChild(c);
+  });
+}
+function fillForm(){
+  $("dst-root").value = cfg.dst_root || "";
+  $("backup-subdir").value = cfg.backup_subdir || "FnOS-Backup";
+  $("sch-enabled").checked = !!cfg.schedule.enabled;
+  $("sch-time").value = cfg.schedule.time || "03:00";
+  $("keep-days").value = cfg.archive_keep_days ?? 0;
+  $("timeout").value = cfg.rsync_timeout ?? 60;
+  $("excludes").value = (cfg.excludes || []).join("\n");
+  $("webhook").value = cfg.webhook || "";
+  document.querySelectorAll("#wd input").forEach(i=>{ i.checked = cfg.schedule.weekdays.includes(+i.value); });
+  renderChips();
+}
+function initWeekdays(){
+  const box = $("wd"); box.textContent = "";
+  [1,2,3,4,5,6,0].forEach(d=>{
+    const l = document.createElement("label");
+    const i = document.createElement("input"); i.type="checkbox"; i.value=d;
+    const s = document.createElement("span"); s.textContent = "周" + WEEK[d];
+    l.appendChild(i); l.appendChild(s); box.appendChild(l);
+  });
+}
+function statusTag(st){
+  const map = {ok:"成功", error:"失败", warn:"警告", running:"进行中"};
+  return '<span class="tag ' + st + '">' + (map[st] || st) + '</span>';
+}
+function fmtSize(n){
+  n = +n || 0;
+  const u = ["B","KB","MB","GB","TB"];
+  let i = 0;
+  while(n >= 1024 && i < 4){ n /= 1024; i++; }
+  return n.toFixed(1) + " " + u[i];
+}
+function renderManifest(m){
+  if(!m) return;
+  const box = $("manifest-box");
+  if(!m.files){ box.innerHTML = "尚无备份清单，先执行一次备份"; $("s-manifest").textContent = ""; return; }
+  $("s-manifest").textContent = m.updated;
+  let html = "当前清单：<b>" + m.files + "</b> 个文件 · " + fmtSize(m.bytes) + "<br>";
+  if(m.history && m.history.length){
+    html += "<div style='margin-top:10px'>历史快照（可从此版本恢复）：</div>";
+    m.history.slice(0,8).forEach(h=>{
+      html += "<div class='row' style='margin:5px 0'><span>" + h.stamp.replace(/_/g," ") + "</span>" +
+        "<button class='sm' data-m='" + h.name + "'>恢复此版本</button></div>";
+    });
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("button[data-m]").forEach(b=>{
+    b.onclick = ()=>restoreFromManifest(b.dataset.m);
+  });
+}
+async function restoreFromManifest(mname){
+  const list = cfg.sources || [];
+  if(!list.length){ toast("请先配置源目录", true); return; }
+  let src = list[0];
+  if(list.length > 1){
+    const pick = prompt("恢复到哪个源目录？输入序号：\n" + list.map((v,i)=>(i+1)+". "+v).join("\n"), "1");
+    const idx = parseInt(pick, 10) - 1;
+    if(!(idx >= 0 && idx < list.length)) return;
+    src = list[idx];
+  }
+  if(!confirm("将历史版本恢复到：\n" + src + "\n\n覆盖前会自动备份现有本地文件。")) return;
+  const r = await api("restore", {source:src, dry_run:false, manifest:mname});
+  if(!r.ok) toast(r.reason || "恢复失败", true);
+  else { toast("恢复已启动，请查看实时日志"); await refresh(); }
+}
+function renderHistory(list){
+  const tb = $("hist"); tb.textContent = "";
+  if(!list.length){ const tr=tb.insertRow(); const td=tr.insertCell(); td.colSpan=4; td.className="hint"; td.textContent="暂无备份记录"; return; }
+  list.forEach(h=>{
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = h.start || "";
+    tr.insertCell().textContent = h.type === "restore" ? "恢复" : (h.type === "dryrun" ? "演练" : "备份");
+    const c = tr.insertCell(); c.innerHTML = statusTag(h.status);
+    const op = tr.insertCell();
+    const b = document.createElement("button"); b.className="sm"; b.textContent="日志";
+    b.onclick = () => openLog(h.id, h.type, h.start);
+    op.appendChild(b);
+    if(h.type === "backup" && h.status === "ok"){
+      const b2 = document.createElement("button"); b2.className="sm"; b2.style.marginLeft="6px"; b2.textContent="恢复";
+      b2.onclick = () => openLog(h.id, h.type, h.start);
+      op.appendChild(b2);
+    }
+  });
+}
+function appendTerm(text, el){
+  const pre = el || $("term");
+  pre.textContent = (pre._empty ? "" : pre.textContent + "\n") + text;
+  pre._empty = false;
+  pre.scrollTop = pre.scrollHeight;
+}
+async function refresh(){
+  const s = await api("state");
+  cfg = s.config;
+  const m = s.mount;
+  $("d-mount").className = "dot " + (m.ok ? "ok" : "err");
+  $("s-mount").textContent = m.ok ? "115 已挂载" : ("115 异常: " + m.reason);
+  $("d-rsync").className = "dot ok";
+  $("s-rsync").textContent = "内容寻址内核";
+  renderManifest(s.manifest);
+  $("s-now").textContent = s.now;
+  $("s-last").textContent = s.history.length ? ("上次：" + s.history[0].start) : "尚未备份";
+
+  running = !!s.running;
+  $("btn-run").disabled = running; $("btn-dry").disabled = running;
+  $("btn-stop").disabled = !running;
+  $("s-job").textContent = running ? ("任务 " + s.running.id + " 运行中…") : "";
+  if(running){
+    $("term").textContent = (s.running.lines || []).join("\n");
+    $("term")._empty = false;
+    $("term").scrollTop = $("term").scrollHeight;
+  }
+  renderHistory(s.history);
+  return s;
+}
+async function browse(path){
+  const r = await api("browse?path=" + encodeURIComponent(path || ""));
+  browsePath = r.path || "";
+  $("b-path").value = browsePath || "(根目录)";
+  const box = $("b-list"); box.textContent = "";
+  if(!r.ok){ const d=document.createElement("div"); d.className="diritem"; d.textContent=r.reason; box.appendChild(d); return; }
+  r.items.forEach(it=>{
+    const d = document.createElement("div"); d.className="diritem";
+    d.textContent = "📁  " + it.name;
+    d.onclick = () => browse(it.path);
+    box.appendChild(d);
+  });
+}
+function collectForm(){
+  return {
+    sources: cfg.sources,
+    dst_root: cfg.dst_root,
+    backup_subdir: $("backup-subdir").value.trim(),
+    schedule: {
+      enabled: $("sch-enabled").checked,
+      time: $("sch-time").value,
+      weekdays: Array.from(document.querySelectorAll("#wd input:checked")).map(i=>+i.value)
+    },
+    archive_keep_days: +$("keep-days").value,
+    excludes: $("excludes").value.split("\n").map(s=>s.trim()).filter(Boolean),
+    webhook: $("webhook").value.trim(),
+    rsync_timeout: +$("timeout").value
+  };
+}
+async function save(){
+  const r = await api("config", collectForm());
+  if(r.ok){ toast("配置已保存", false); await refresh(); fillForm(); }
+  else toast("保存失败：" + (r.errors || []).join("；"), true);
+}
+async function openLog(id, type, start){
+  logJobId = id; logSource = null;
+  $("log-title").textContent = (type === "restore" ? "恢复" : "备份") + "日志 · " + start;
+  $("log-term").textContent = "加载中…";
+  $("log-restore").style.display = type === "backup" ? "" : "none";
+  $("modal-log").classList.add("show");
+  const r = await api("logs?id=" + encodeURIComponent(id));
+  $("log-term").textContent = r.ok ? (r.lines || []).join("\n") : r.reason;
+  $("log-term")._empty = false;
+  const s = await refresh();
+  const hit = s.history.find(h=>h.id===id);
+  if(hit && hit.type==="backup" && hit.sources) logSource = hit.sources;
+}
+$("btn-save").onclick = save;
+$("btn-run").onclick = async ()=>{
+  const r = await api("run", {dry_run:false});
+  if(!r.ok) toast(r.reason || "启动失败", true); else { $("term").textContent=""; $("term")._empty=true; await refresh(); }
+};
+$("btn-dry").onclick = async ()=>{
+  const r = await api("run", {dry_run:true});
+  if(!r.ok) toast(r.reason || "启动失败", true); else { $("term").textContent=""; $("term")._empty=true; await refresh(); }
+};
+$("btn-stop").onclick = async ()=>{ await api("stop", {}); await refresh(); };
+$("btn-browse").onclick = ()=>{ $("modal-browse").classList.add("show"); browse(""); };
+$("b-up").onclick = ()=>{ const p=browsePath.split("/"); p.pop(); browse(p.join("/") || ""); };
+$("b-cancel").onclick = ()=>$("modal-browse").classList.remove("show");
+$("b-pick").onclick = ()=>{
+  if(!browsePath){ toast("请进入要备份的目录后再选择", true); return; }
+  if(!cfg.sources.includes(browsePath)) cfg.sources.push(browsePath);
+  renderChips(); $("modal-browse").classList.remove("show"); toast("已添加，请点击「保存配置」");
+};
+$("log-close").onclick = ()=>$("modal-log").classList.remove("show");
+$("log-restore").onclick = async ()=>{
+  const s = await refresh();
+  let list = (logSource && logSource.length) ? logSource : s.config.sources;
+  if(!list.length){ toast("未找到可恢复的源目录", true); return; }
+  let src = list[0];
+  if(list.length > 1){
+    const pick = prompt("恢复到哪个目录？输入序号：\n" + list.map((v,i)=>(i+1)+". "+v).join("\n"), "1");
+    const idx = parseInt(pick, 10) - 1;
+    if(!(idx >= 0 && idx < list.length)) return;
+    src = list[idx];
+  }
+  const dry = confirm("将 115 上的备份恢复到：\n" + src + "\n\n点「确定」先演练预览（不改动文件），随后可再执行正式恢复。");
+  const r = await api("restore", {source:src, dry_run:dry});
+  if(!r.ok) toast(r.reason || "恢复失败", true);
+  else { $("modal-log").classList.remove("show"); toast(dry ? "恢复演练已启动，请查看实时日志" : "恢复已启动，请查看实时日志"); await refresh(); }
+};
+initWeekdays();
+refresh().then(s=>{ fillForm(); }).catch(e=>toast("无法连接服务：" + e.message, true));
+setInterval(()=>{ refresh().catch(()=>{}); }, 3000);
+</script>
+</body>
+</html>

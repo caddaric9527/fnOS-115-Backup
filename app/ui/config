@@ -1,0 +1,1 @@
+{ ".url": { "fn115backup.Application": { "title": "115备份助手", "desc": "飞牛 NAS 增量备份到 115 网盘", "icon": "images/icon_{0}.png", "type": "iframe", "protocol": "http", "port": "8379", "url": "/", "allUsers": false, "control": { "accessPerm": "readonly" } } } }
